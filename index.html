@@ -37,7 +37,7 @@ null,
 const rabbitSkin=document.querySelector('#rabbitSkin'),dogSkin=document.querySelector('#dogSkin'),levelSelect=document.querySelector('#levelSelect'),status=document.querySelector('#status');
 const levels=['Prado','Mundo dos doces','Contos de fadas','Discoteca','Mundo da magia'];
 let unlocked=1,selected=1,progress=0,finished=false,paused=false;
-const targets=[15,25,40,60,85];let coins=0;
+const targets=[8,12,16,20,25];let coins=0;
 try{let saved=JSON.parse(localStorage.getItem('parkOptions')||'{}');unlocked=Math.max(1,Math.min(5,Number(saved.unlocked)||1));rabbitSkin.value=String(saved.rabbit||0);dogSkin.value=String(saved.dog||0)}catch{}
 function saveOptions(){try{localStorage.setItem('parkOptions',JSON.stringify({unlocked,rabbit:rabbitSkin.value,dog:dogSkin.value}))}catch{}}
 const styleUnlock=[1,1,2,2,3,4,5];
@@ -177,8 +177,8 @@ function move(d){if(run)lane=Math.max(0,Math.min(2,lane+d))}
 function leap(){if(run&&!jump)jump=1}
 function frame(t){let dt=Math.min(.04,(t-last)/1000||0);last=t;gait=t*.014;
 if(run){progress+=dt*12;dist+=dt*12;if(coins>=targets[selected-1]){run=false;finished=true;unlocked=Math.max(unlocked,Math.min(5,selected+1));saveOptions();record=Math.max(record,Math.floor(dist));try{localStorage.best=record}catch{}setControls(false);refreshLevels();showPanel('win');document.querySelector('#start').textContent='Jogar';draw();requestAnimationFrame(frame);return;}if(jump>0)jump=Math.max(0,jump-dt*1.7);
-spawn-=dt;if(spawn<=0){let l=Math.floor(Math.random()*3);objects.push({l,z:1,coin:false,kind:Math.random()<.23?4+Math.floor(Math.random()*2):Math.floor(Math.random()*4)});spawn=Math.max(.65,1.95-selected*.24-dist*.0003);let coinLane=(l+1+Math.floor(Math.random()*2))%3;objects.push({l:coinLane,z:1,coin:true,kind:0});if(selected>=3&&Math.random()<(.35+(selected-3)*.25)){let extra=3-l-coinLane;objects.push({l:extra,z:1,coin:false,kind:Math.floor(Math.random()*4)})}}
-for(let o of objects){o.z-=dt*(.27+selected*.025+Math.min(.12,dist*.0004));if(!o.hit&&o.kind!==4&&o.kind!==5&&o.z<.075&&o.z>-.04&&o.l===lane){o.hit=true;if(o.coin){dist+=15;coins++}else if(jump<.2||jump>.8){run=false;setControls(false);showPanel('lost');record=Math.max(record,Math.floor(dist));try{localStorage.best=record}catch{}}}}
+spawn-=dt;if(spawn<=0){let l=Math.floor(Math.random()*3);objects.push({l,z:1,coin:false,kind:Math.random()<.23?4+Math.floor(Math.random()*2):Math.floor(Math.random()*4)});spawn=Math.max(1.65,2.7-selected*.19);let coinLane=(l+1+Math.floor(Math.random()*2))%3;objects.push({l:coinLane,z:1,coin:true,kind:0});if(selected>=4&&Math.random()<(.12+(selected-4)*.12)){let extra=3-l-coinLane;objects.push({l:extra,z:1,coin:false,kind:Math.floor(Math.random()*4)})}}
+for(let o of objects){o.z-=dt*(.17+selected*.012+Math.min(.035,dist*.0001));if(!o.hit&&o.kind!==4&&o.kind!==5&&o.z<.075&&o.z>-.04&&o.l===lane){o.hit=true;if(o.coin){dist+=15;coins++;coinSound()}else if(jump<.2||jump>.8){run=false;setControls(false);showPanel('lost');record=Math.max(record,Math.floor(dist));try{localStorage.best=record}catch{}}}}
 objects=objects.filter(o=>o.z>(o.kind===4||o.kind===5?-.85:-.15)&&!(o.hit&&o.coin))}
 draw();requestAnimationFrame(frame)}
 const panel=document.querySelector('#panel'),panelTitle=document.querySelector('#panelTitle'),panelText=document.querySelector('#panelText'),resume=document.querySelector('#resume'),next=document.querySelector('#next');
@@ -199,6 +199,12 @@ let touch;c.addEventListener('pointerdown',e=>{touch=[e.clientX,e.clientY];c.set
 let audioCtx=null,musicOn=false,musicTimer=null,noteIndex=0;
 const melody=[60,64,67,72,67,64,62,67, 59,62,67,71,67,62,60,64, 57,60,64,69,64,60,62,65, 55,59,62,67,62,59,62,67];
 function tone(note,duration,volume,type){if(!audioCtx)return;let now=audioCtx.currentTime,osc=audioCtx.createOscillator(),gain=audioCtx.createGain();osc.type=type;osc.frequency.value=440*Math.pow(2,(note-69)/12);gain.gain.setValueAtTime(.0001,now);gain.gain.exponentialRampToValueAtTime(volume,now+.025);gain.gain.exponentialRampToValueAtTime(.0001,now+duration);osc.connect(gain);gain.connect(audioCtx.destination);osc.start(now);osc.stop(now+duration+.01)}
+function coinSound(){
+try{if(!audioCtx)audioCtx=new (window.AudioContext||window.webkitAudioContext)();
+if(audioCtx.state==='suspended')audioCtx.resume().catch(()=>{});
+tone(88,.10,.07,'sine');tone(95,.16,.045,'triangle');
+}catch{}
+}
 function musicTick(){if(!musicOn)return;tone(melody[noteIndex%melody.length]+(selected===4?12:0),.24,.045,'triangle');if(noteIndex%4===0)tone([48,43,45,43][Math.floor(noteIndex/8)%4],.42,.035,'sine');noteIndex++}
 function updateMusicButtons(){document.querySelector('#musicLobby').textContent='🎵 Música '+(musicOn?'ligada':'desligada');document.querySelector('#musicGame').textContent='🎵 '+(musicOn?'Desligar música':'Ligar música')}
 async function toggleMusic(){try{if(!audioCtx)audioCtx=new (window.AudioContext||window.webkitAudioContext)();if(musicOn){musicOn=false;clearInterval(musicTimer);await audioCtx.suspend()}else{await audioCtx.resume();musicOn=true;musicTick();musicTimer=setInterval(musicTick,250)}updateMusicButtons()}catch{musicOn=false;updateMusicButtons()}}
