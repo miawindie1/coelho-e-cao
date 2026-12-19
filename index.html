@@ -6,7 +6,7 @@
 section{background:#203f45;border:1px solid #416269;border-radius:16px;padding:14px;margin:12px 0}section h2{font-size:20px;margin:0 0 10px}.choices{display:flex;gap:12px;flex-wrap:wrap}label{display:grid;gap:5px;flex:1;min-width:120px}select{font:inherit;background:#f9e8c5;color:#203238;border:0;border-radius:9px;padding:10px}button:disabled,select:disabled{opacity:.55;cursor:default}#status{font-size:14px;color:#ffe0a2}</style>
 <main><h1>🐰 Coelho & Cão 🐶</h1><canvas id="game" width="720" height="760"></canvas>
 <p>← → mudar de faixa · ↑ saltar · No telemóvel, desliza no ecrã. Usa as rampas para subir aos veículos.</p>
-<section><h2>🎒 Vestiário</h2><div class="choices"><label>Coelho<select id="rabbitSkin"><option value="0">Creme</option><option value="1">Branco</option><option value="2">Castanho</option><option value="3">Cinzento</option></select></label><label>Cão<select id="dogSkin"><option value="0">Preto e branco</option><option value="1">Caramelo</option><option value="2">Cinza e branco</option><option value="3">Chocolate</option></select></label></div></section>
+<section><h2>🎒 Vestiário</h2><div class="choices"><label>Coelho<select id="rabbitSkin"><option value="0">Creme</option><option value="1">Branco</option><option value="2">Castanho</option><option value="3">Cinzento</option><option value="4">Rosa</option><option value="5">Dourado</option><option value="6">Lavanda</option></select></label><label>Cão<select id="dogSkin"><option value="0">Preto e branco</option><option value="1">Caramelo</option><option value="2">Cinza e branco</option><option value="3">Chocolate</option><option value="4">Azul</option><option value="5">Mel</option><option value="6">Prateado</option></select></label></div></section>
 <section><h2>🏞️ Níveis</h2><label>Escolher nível<select id="levelSelect"></select></label><p id="status"></p></section>
 <nav><button id="start">Jogar</button><button id="left">←</button><button id="jump">Saltar</button><button id="right">→</button></nav></main>
 <script>
@@ -21,19 +21,27 @@ const rabbitPalettes=[
 null,
 {'#d7c6ae':'#d5d9de','#f1e4ce':'#f4f4ef','#e7d7bd':'#e3e5e6','#f8ead8':'#ffffff','#b77a48':'#a6aeb8','#d99b60':'#d3d8df'},
 {'#d7c6ae':'#98603b','#f1e4ce':'#c8915c','#e7d7bd':'#ad7749','#f8ead8':'#e1b78a','#b77a48':'#82502e','#d99b60':'#ba8152'},
-{'#d7c6ae':'#77818c','#f1e4ce':'#a8b2bc','#e7d7bd':'#89939d','#f8ead8':'#d4d9dd','#b77a48':'#67727d','#d99b60':'#9ba6b0'}];
+{'#d7c6ae':'#77818c','#f1e4ce':'#a8b2bc','#e7d7bd':'#89939d','#f8ead8':'#d4d9dd','#b77a48':'#67727d','#d99b60':'#9ba6b0'},
+{'#d7c6ae':'#c78c99','#f1e4ce':'#f2bdca','#e7d7bd':'#e5a5b6','#f8ead8':'#ffe1e6'},
+{'#d7c6ae':'#b98235','#f1e4ce':'#f3c768','#e7d7bd':'#dca44b','#f8ead8':'#ffe6a1'},
+{'#d7c6ae':'#8472ac','#f1e4ce':'#c6b5ec','#e7d7bd':'#a996d4','#f8ead8':'#e9dcff'}];
 const dogPalettes=[
 null,
 {'#202830':'#69401f','#273039':'#a7642d','#303840':'#ac7039','#f3f0e9':'#e6aa66','#eae6df':'#e7c495','#dedbd2':'#f0d7b4'},
 {'#202830':'#515d68','#273039':'#75828c','#303840':'#64717e','#f3f0e9':'#e7edf0','#eae6df':'#dce4e8'},
-{'#202830':'#4e3028','#273039':'#694233','#303840':'#784934','#f3f0e9':'#ae7955','#eae6df':'#a67659','#dedbd2':'#d1a888'}];
+{'#202830':'#4e3028','#273039':'#694233','#303840':'#784934','#f3f0e9':'#ae7955','#eae6df':'#a67659','#dedbd2':'#d1a888'},
+{'#202830':'#244c75','#273039':'#397cb2','#303840':'#518cbd','#f3f0e9':'#b6ddf7','#eae6df':'#8fc5e8'},
+{'#202830':'#986325','#273039':'#ba8034','#303840':'#ce9847','#f3f0e9':'#f4cf80','#eae6df':'#e4b96c'},
+{'#202830':'#677782','#273039':'#99a9b5','#303840':'#a5b2bb','#f3f0e9':'#f4f7fa','#eae6df':'#d4dce2'}];
 const rabbitSkin=document.querySelector('#rabbitSkin'),dogSkin=document.querySelector('#dogSkin'),levelSelect=document.querySelector('#levelSelect'),status=document.querySelector('#status');
 const levels=['Prado','Bosque','Jardim','Colina','Grande corrida'];
 let unlocked=1,selected=1,progress=0,finished=false;
-const targets=[5,8,11,14,18];let coins=0;
+const targets=[15,25,40,60,85];let coins=0;
 try{let saved=JSON.parse(localStorage.getItem('parkOptions')||'{}');unlocked=Math.max(1,Math.min(5,Number(saved.unlocked)||1));rabbitSkin.value=String(saved.rabbit||0);dogSkin.value=String(saved.dog||0)}catch{}
 function saveOptions(){try{localStorage.setItem('parkOptions',JSON.stringify({unlocked,rabbit:rabbitSkin.value,dog:dogSkin.value}))}catch{}}
-function refreshLevels(){levelSelect.innerHTML='';levels.forEach((name,i)=>{let opt=document.createElement('option');opt.value=i+1;opt.disabled=i>=unlocked;opt.textContent=(i+1)+' · '+name+' · '+targets[i]+' moedas'+(i>=unlocked?' 🔒':'');levelSelect.append(opt)});levelSelect.value=String(selected);status.textContent='Níveis desbloqueados: '+unlocked+'/5 · Apanha as moedas necessárias para avançar.'}
+const styleUnlock=[1,1,2,2,3,4,5];
+function refreshWardrobe(){for(let select of [rabbitSkin,dogSkin]){for(let opt of select.options){let required=styleUnlock[Number(opt.value)];opt.disabled=unlocked<required;let base=opt.textContent.split(' · ')[0];opt.textContent=base+(opt.disabled?' · Nível '+required:'')}if(select.selectedOptions[0]?.disabled)select.value='0'}}
+function refreshLevels(){refreshWardrobe();levelSelect.innerHTML='';levels.forEach((name,i)=>{let opt=document.createElement('option');opt.value=i+1;opt.disabled=i>=unlocked;opt.textContent=(i+1)+' · '+name+' · '+targets[i]+' moedas'+(i>=unlocked?' 🔒':'');levelSelect.append(opt)});levelSelect.value=String(selected);status.textContent='Níveis desbloqueados: '+unlocked+'/5 · Apanha as moedas necessárias para avançar.'}
 refreshLevels();rabbitSkin.onchange=dogSkin.onchange=saveOptions;
 levelSelect.onchange=()=>{selected=Number(levelSelect.value);started=false;finished=false;dist=0;objects=[]};
 function setControls(active){rabbitSkin.disabled=dogSkin.disabled=levelSelect.disabled=active}
@@ -82,18 +90,23 @@ objects.slice().sort((a,b)=>b.z-a.z).forEach(o=>{
 let [x,y,k]=project(o.l,o.z);g.save();g.translate(x,y);g.scale(k,k);
 if(o.coin){oval(0,-40,25,30,'#d58b20');oval(-2,-42,23,28,'#ffc844');oval(-2,-42,16,21,'#ffe889');oval(-2,-42,7,14,'#f5b52e')}
 else if(o.kind===4||o.kind===5){
-// Vehicle extends away from its sloping ramp.
+// Front-facing vehicle, hood and ramp share an edge.
 let train=o.kind===4;
-g.fillStyle='#594c43';g.fillRect(-42,-9,84,12);
-g.fillStyle=train?'#347b91':'#cf7044';g.fillRect(-38,-90,76,80);
-g.fillStyle=train?'#85b9c3':'#efa76a';g.fillRect(-38,-94,76,10);
-g.fillStyle='#b8dce2';g.fillRect(-29,-73,58,22);if(train){g.fillStyle='#e3bc69';g.fillRect(-32,-82,64,4);g.fillStyle='#f9df9e';g.fillRect(-31,-43,10,5);g.fillRect(21,-43,10,5)}else{g.fillStyle='#ab5737';g.fillRect(-37,-84,74,8);g.fillStyle='#f5cb91';g.fillRect(-34,-46,68,4)}
-g.fillStyle='#476777';g.fillRect(-3,-73,5,22);
-g.fillStyle='#e3bc69';g.fillRect(-38,-37,76,6);
-oval(-27,-5,9,9,'#303840');oval(27,-5,9,9,'#303840');
-poly([[-45,3],[45,3],[37,-90],[-37,-90]],'#aa845d');
-poly([[-45,0],[45,0],[35,-86],[-35,-86]],'#d6b486');
-for(let n=1;n<5;n++){g.strokeStyle='#ae8d65';g.lineWidth=2;g.beginPath();g.moveTo(-44+n,-n*17);g.lineTo(44-n,-n*17);g.stroke()}
+oval(0,0,49,9,'#674d3955');
+oval(-33,-9,10,12,'#303840');oval(33,-9,10,12,'#303840');
+g.fillStyle=train?'#347b91':'#cf7044';g.fillRect(-39,-94,78,82);
+poly([[-39,-94],[-29,-105],[29,-105],[39,-94]],train?'#85b9c3':'#efa76a');
+g.fillStyle='#b8dce2';g.fillRect(-29,-81,58,24);
+g.fillStyle='#476777';g.fillRect(-3,-81,5,24);
+g.fillStyle='#e3bc69';g.fillRect(-38,-51,76,5);
+// Hood slopes forward to the top of the ramp.
+poly([[-38,-46],[38,-46],[44,-27],[-44,-27]],train?'#70a6b6':'#ed9a65');
+poly([[-44,-27],[44,-27],[42,-12],[-42,-12]],train?'#28677d':'#b75d38');
+oval(-31,-22,7,5,'#ffe7a0');oval(31,-22,7,5,'#ffe7a0');
+g.fillStyle='#455560';g.fillRect(-15,-21,30,6);
+poly([[-44,-27],[44,-27],[59,8],[-59,8]],'#88623f');
+poly([[-41,-28],[41,-28],[55,4],[-55,4]],'#d6b486');
+for(let n=1;n<5;n++){g.strokeStyle='#ae8d65';g.lineWidth=2;g.beginPath();g.moveTo(-41-n*3,-28+n*6);g.lineTo(41+n*3,-28+n*6);g.stroke()}
 }else if(o.kind===1){
 oval(0,-3,38,7,'#78583d66');
 g.fillStyle='#825135';g.fillRect(-6,-65,12,65);
