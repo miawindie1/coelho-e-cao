@@ -3,24 +3,46 @@
 <title>Coelho & Cão — Corrida no Parque</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#142b31;color:#fff4d8;font:16px system-ui;display:grid;place-items:center;min-height:100vh}main{width:min(100%,760px);padding:12px}h1{font-size:clamp(22px,5vw,36px);margin:0 0 8px}canvas{width:100%;display:block;border-radius:20px;touch-action:none;background:#80dce5}p{margin:10px 0;color:#d0e7e2}button{background:#ffcf74;color:#24342f;border:0;border-radius:12px;padding:12px 20px;font:bold 16px system-ui;cursor:pointer}nav{display:flex;gap:8px;flex-wrap:wrap}
-</style>
+section{background:#203f45;border:1px solid #416269;border-radius:16px;padding:14px;margin:12px 0}section h2{font-size:20px;margin:0 0 10px}.choices{display:flex;gap:12px;flex-wrap:wrap}label{display:grid;gap:5px;flex:1;min-width:120px}select{font:inherit;background:#f9e8c5;color:#203238;border:0;border-radius:9px;padding:10px}button:disabled,select:disabled{opacity:.55;cursor:default}#status{font-size:14px;color:#ffe0a2}</style>
 <main><h1>🐰 Coelho & Cão 🐶</h1><canvas id="game" width="720" height="760"></canvas>
 <p>← → mudar de faixa · ↑ saltar · No telemóvel, desliza no ecrã.</p>
+<section><h2>🎒 Vestiário</h2><div class="choices"><label>Coelho<select id="rabbitSkin"><option value="0">Creme</option><option value="1">Branco</option><option value="2">Castanho</option><option value="3">Cinzento</option></select></label><label>Cão<select id="dogSkin"><option value="0">Preto e branco</option><option value="1">Caramelo</option><option value="2">Cinza e branco</option><option value="3">Chocolate</option></select></label></div></section>
+<section><h2>🏞️ Níveis</h2><label>Escolher nível<select id="levelSelect"></select></label><p id="status"></p></section>
 <nav><button id="start">Jogar</button><button id="left">←</button><button id="jump">Saltar</button><button id="right">→</button></nav></main>
 <script>
 const c=document.querySelector('canvas'),g=c.getContext('2d');
 let lane=1,run=false,dist=0,jump=0,objects=[],spawn=0,last=0,record=0,started=false;
 try{record=Number(localStorage.best)||0}catch{}
 function shape(color,fn){g.fillStyle=color;g.beginPath();fn();g.fill()}
-function oval(x,y,a,b,col){let paint=col;if(typeof col==='string'&&/^#[0-9a-f]{6}$/i.test(col)&&a>5&&b>5){let v=parseInt(col.slice(1),16),r=v>>16,h=(v>>8)&255,k=v&255;let grad=g.createRadialGradient(x-a*.35,y-b*.4,0,x,y,Math.max(a,b)*1.3);grad.addColorStop(0,'rgb('+[r,h,k].map(n=>Math.min(255,n+24)).join(',')+')');grad.addColorStop(.58,col);grad.addColorStop(1,'rgb('+[r,h,k].map(n=>Math.round(n*.76)).join(',')+')');paint=grad}shape(paint,()=>g.ellipse(x,y,a,b,0,0,Math.PI*2))}
+function oval(x,y,a,b,col){col=paintMap?.[col]||col;let paint=col;if(typeof col==='string'&&/^#[0-9a-f]{6}$/i.test(col)&&a>5&&b>5){let v=parseInt(col.slice(1),16),r=v>>16,h=(v>>8)&255,k=v&255;let grad=g.createRadialGradient(x-a*.35,y-b*.4,0,x,y,Math.max(a,b)*1.3);grad.addColorStop(0,'rgb('+[r,h,k].map(n=>Math.min(255,n+24)).join(',')+')');grad.addColorStop(.58,col);grad.addColorStop(1,'rgb('+[r,h,k].map(n=>Math.round(n*.76)).join(',')+')');paint=grad}shape(paint,()=>g.ellipse(x,y,a,b,0,0,Math.PI*2))}
 function poly(pts,col){shape(col,()=>{g.moveTo(...pts[0]);pts.slice(1).forEach(p=>g.lineTo(...p));g.closePath()})}
-let gait=0;
+let gait=0,paintMap=null;
+const rabbitPalettes=[
+null,
+{'#d7c6ae':'#d5d9de','#f1e4ce':'#f4f4ef','#e7d7bd':'#e3e5e6','#f8ead8':'#ffffff','#b77a48':'#a6aeb8','#d99b60':'#d3d8df'},
+{'#d7c6ae':'#98603b','#f1e4ce':'#c8915c','#e7d7bd':'#ad7749','#f8ead8':'#e1b78a','#b77a48':'#82502e','#d99b60':'#ba8152'},
+{'#d7c6ae':'#77818c','#f1e4ce':'#a8b2bc','#e7d7bd':'#89939d','#f8ead8':'#d4d9dd','#b77a48':'#67727d','#d99b60':'#9ba6b0'}];
+const dogPalettes=[
+null,
+{'#202830':'#69401f','#273039':'#a7642d','#303840':'#ac7039','#f3f0e9':'#e6aa66','#eae6df':'#e7c495','#dedbd2':'#f0d7b4'},
+{'#202830':'#515d68','#273039':'#75828c','#303840':'#64717e','#f3f0e9':'#e7edf0','#eae6df':'#dce4e8'},
+{'#202830':'#4e3028','#273039':'#694233','#303840':'#784934','#f3f0e9':'#ae7955','#eae6df':'#a67659','#dedbd2':'#d1a888'}];
+const rabbitSkin=document.querySelector('#rabbitSkin'),dogSkin=document.querySelector('#dogSkin'),levelSelect=document.querySelector('#levelSelect'),status=document.querySelector('#status');
+const levels=['Prado','Bosque','Jardim','Colina','Grande corrida'];
+let unlocked=1,selected=1,progress=0,finished=false;
+try{let saved=JSON.parse(localStorage.getItem('parkOptions')||'{}');unlocked=Math.max(1,Math.min(5,Number(saved.unlocked)||1));rabbitSkin.value=String(saved.rabbit||0);dogSkin.value=String(saved.dog||0)}catch{}
+function saveOptions(){try{localStorage.setItem('parkOptions',JSON.stringify({unlocked,rabbit:rabbitSkin.value,dog:dogSkin.value}))}catch{}}
+function refreshLevels(){levelSelect.innerHTML='';levels.forEach((name,i)=>{let opt=document.createElement('option');opt.value=i+1;opt.disabled=i>=unlocked;opt.textContent=(i+1)+' · '+name+(i>=unlocked?' 🔒':'');levelSelect.append(opt)});levelSelect.value=String(selected);status.textContent='Níveis desbloqueados: '+unlocked+'/5 · Termina cada corrida para avançar.'}
+refreshLevels();rabbitSkin.onchange=dogSkin.onchange=saveOptions;
+levelSelect.onchange=()=>{selected=Number(levelSelect.value);started=false;finished=false;dist=0;objects=[]};
+function setControls(active){rabbitSkin.disabled=dogSkin.disabled=levelSelect.disabled=active}
+
 function animal(x,y,s,dog=false){
-g.save();g.translate(x,y);g.scale(s,s);
+paintMap=(dog?dogPalettes[Number(dogSkin.value)]:rabbitPalettes[Number(rabbitSkin.value)]);g.save();g.translate(x,y);g.scale(s,s);
 oval(0,0,25,7,'#344e5055');
 g.save();g.translate(-12,-7);g.rotate(Math.sin(gait)*.65);oval(0,0,10,7,dog?'#303840':'#b77a48');g.restore();g.save();g.translate(12,-7);g.rotate(-Math.sin(gait)*.65);oval(0,0,10,7,dog?'#303840':'#d99b60');g.restore();
 
-g.strokeStyle=dog?'#303840':'#b77a48';g.lineWidth=7;g.lineCap='round';g.beginPath();g.moveTo(-17,-24);g.quadraticCurveTo(-40,-20,-35,-42+Math.sin(gait)*3);g.stroke();
+g.strokeStyle=paintMap?.[dog?'#303840':'#b77a48']||(dog?'#303840':'#b77a48');g.lineWidth=7;g.lineCap='round';g.beginPath();g.moveTo(-17,-24);g.quadraticCurveTo(-40,-20,-35,-42+Math.sin(gait)*3);g.stroke();
 oval(0,-29,22,25,dog?'#eae6df':'#e7d7bd');
 if(dog){
 oval(-21,-53,10,22,'#202830');oval(21,-53,10,22,'#202830');
@@ -41,7 +63,7 @@ oval(0,-53,22,20,'#d7c6ae');
 oval(-2,-56,20,17,'#f1e4ce');
 oval(-8,-57,4,5,'#433a35');oval(8,-57,4,5,'#433a35');oval(-9,-59,1.5,1.5,'white');oval(7,-59,1.5,1.5,'white');oval(-9,-47,9,6,'#f8ead8');oval(9,-47,9,6,'#f8ead8');
 oval(0,-49,5,3,'#b97572');oval(0,-34,19,4,'#e77765');}
-g.restore()
+g.restore();paintMap=null
 }
 function project(l,z){let k=1/(1+z*2.7);return [360+(l-1)*205*k,235+480*k,k]}
 function draw(){
@@ -77,16 +99,16 @@ g.strokeStyle='#e7b77d';g.lineWidth=3;g.strokeRect(-30,-41,60,35);
 g.restore()});
 let x=155+lane*205;let lift=jump>0?Math.sin(jump*Math.PI)*110:0;
 animal(x,685-lift+Math.abs(Math.sin(gait))*3,1.15);animal(x-63,705-lift*.98+Math.sin(gait)*2, .78,true);
-g.fillStyle='#183b40dd';g.beginPath();g.roundRect(16,16,250,52,15);g.fill();g.fillStyle='#fff4d8';g.font='bold 22px system-ui';g.fillText('Pontos '+Math.floor(dist),30,49);
-if(!run){g.fillStyle='#183b40e8';g.beginPath();g.roundRect(75,280,570,160,20);g.fill();g.textAlign='center';g.fillStyle='#fff4d8';g.font='bold 34px system-ui';g.fillText(started?'Fim da corrida!':'Corrida no Parque',360,328);g.font='20px system-ui';g.fillText(started?'Recorde '+record+' · Toca em Jogar':'Desvia-te das barreiras e apanha moedas!',360,372);g.fillText('🐰  🐶',360,410);g.textAlign='left'}
+g.fillStyle='#183b40dd';g.beginPath();g.roundRect(16,16,250,52,15);g.fill();g.fillStyle='#fff4d8';g.font='bold 22px system-ui';g.fillText('Pontos '+Math.floor(dist),30,49);g.fillStyle='#183b40dd';g.beginPath();g.roundRect(480,16,224,52,15);g.fill();g.fillStyle='#fff4d8';g.fillText('Nível '+selected+' · '+Math.floor(Math.min(100,progress/150*100))+'%',493,49);
+if(!run){g.fillStyle='#183b40e8';g.beginPath();g.roundRect(75,280,570,160,20);g.fill();g.textAlign='center';g.fillStyle='#fff4d8';g.font='bold 34px system-ui';g.fillText(finished?'Nível concluído!':started?'Fim da corrida!':'Corrida no Parque',360,328);g.font='20px system-ui';g.fillText(finished?(selected<5?'Próximo nível disponível!':'Completaste todos os níveis!'):started?'Recorde '+record+' · Toca em Jogar':'Desvia-te das barreiras e apanha moedas!',360,372);g.fillText('🐰  🐶',360,410);g.textAlign='left'}
 }
-function start(){lane=1;dist=0;jump=0;objects=[];spawn=.25;run=true;started=true;document.querySelector('#start').textContent='Recomeçar'}
+function start(){finished=false;progress=0;setControls(true);lane=1;dist=0;jump=0;objects=[];spawn=.25;run=true;started=true;document.querySelector('#start').textContent='Recomeçar'}
 function move(d){if(run)lane=Math.max(0,Math.min(2,lane+d))}
 function leap(){if(run&&!jump)jump=1}
 function frame(t){let dt=Math.min(.04,(t-last)/1000||0);last=t;gait=t*.014;
-if(run){dist+=dt*12;if(jump>0)jump=Math.max(0,jump-dt*1.7);
-spawn-=dt;if(spawn<=0){let l=Math.floor(Math.random()*3);objects.push({l,z:1,coin:Math.random()<.35,kind:Math.floor(Math.random()*4)});spawn=Math.max(.95,1.65-dist*.001)}
-for(let o of objects){o.z-=dt*(.31+Math.min(.2,dist*.0005));if(!o.hit&&o.z<.075&&o.z>-.04&&o.l===lane){o.hit=true;if(o.coin){dist+=15}else if(jump<.2||jump>.8){run=false;record=Math.max(record,Math.floor(dist));try{localStorage.best=record}catch{}}}}
+if(run){progress+=dt*12;dist+=dt*12;if(progress>=150){run=false;finished=true;unlocked=Math.max(unlocked,Math.min(5,selected+1));saveOptions();record=Math.max(record,Math.floor(dist));try{localStorage.best=record}catch{}setControls(false);if(selected<5)selected++;refreshLevels();document.querySelector('#start').textContent='Jogar';}if(jump>0)jump=Math.max(0,jump-dt*1.7);
+spawn-=dt;if(spawn<=0){let l=Math.floor(Math.random()*3);objects.push({l,z:1,coin:Math.random()<.35,kind:Math.floor(Math.random()*4)});spawn=Math.max(.62,1.8-selected*.17-dist*.0005)}
+for(let o of objects){o.z-=dt*(.27+selected*.025+Math.min(.12,dist*.0004));if(!o.hit&&o.z<.075&&o.z>-.04&&o.l===lane){o.hit=true;if(o.coin){dist+=15}else if(jump<.2||jump>.8){run=false;setControls(false);record=Math.max(record,Math.floor(dist));try{localStorage.best=record}catch{}}}}
 objects=objects.filter(o=>o.z>-.15&&! (o.hit&&o.coin))}
 draw();requestAnimationFrame(frame)}
 document.querySelector('#start').onclick=start;document.querySelector('#left').onclick=()=>move(-1);document.querySelector('#right').onclick=()=>move(1);document.querySelector('#jump').onclick=leap;
