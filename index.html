@@ -3,8 +3,23 @@
 <title>Coelho & Cão — Corrida no Parque</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#142b31;color:#fff4d8;font:16px system-ui;display:grid;place-items:center;min-height:100vh}main{width:min(100%,760px);padding:12px}h1{font-size:clamp(22px,5vw,36px);margin:0 0 8px}canvas{width:100%;display:block;border-radius:20px;touch-action:none;background:#80dce5}p{margin:10px 0;color:#d0e7e2}button{background:#ffcf74;color:#24342f;border:0;border-radius:12px;padding:12px 20px;font:bold 16px system-ui;cursor:pointer}nav{display:flex;gap:8px;flex-wrap:wrap}
-section{background:#203f45;border:1px solid #416269;border-radius:16px;padding:14px;margin:12px 0}section h2{font-size:20px;margin:0 0 10px}.choices{display:flex;gap:12px;flex-wrap:wrap}label{display:grid;gap:5px;flex:1;min-width:120px}select{font:inherit;background:#f9e8c5;color:#203238;border:0;border-radius:9px;padding:10px}button:disabled,select:disabled{opacity:.55;cursor:default}#status{font-size:14px;color:#ffe0a2}#lobby{background:linear-gradient(140deg,#28535b,#19383e);border-radius:20px;padding:20px;margin:12px 0}#lobby h2{margin:0 0 6px;font-size:26px}#lobby section{background:#203f45}#stage{display:block}.playing #lobby,.playing h1,.playing #help{display:none}.playing #stage{margin-top:0}#controls{margin-top:10px}#return{background:#a7d8ce}#stage canvas{max-height:72vh;object-fit:contain;background:#142b31}body:not(.playing) #stage{display:none}body:not(.playing) #controls{display:none}#preview{max-height:230px;background:#a6d9cc;margin:12px 0}#lobby #start{width:100%;margin-top:12px;font-size:20px}#stage{position:relative}#panel{position:absolute;top:38%;left:10%;width:80%;background:#183b40f5;border:2px solid #7ba49d;border-radius:20px;padding:20px;text-align:center;z-index:2}#panel[hidden]{display:none}#panel h2{margin:0 0 8px}#panel button{margin:5px}#controls button{padding:10px 14px}#musicLobby{margin-top:8px;background:#a7d8ce}#levelMap{display:flex;gap:7px;flex-wrap:wrap}.levelChip{padding:7px 10px;border-radius:9px;background:#31545a;font-size:13px}.levelChip.done{background:#386b4d}.levelChip.locked{opacity:.6}</style>
-<main><h1>🐰 Coelho & Cão 🐶</h1><div id="lobby"><h2>🏡 Lobby do parque</h2><p>Escolhe os teus animais e o nível antes da corrida.</p><canvas id="preview" width="720" height="210" aria-label="Pré-visualização dos animais"></canvas><div id="wardrobeAnchor"></div><button id="start">Jogar</button><button id="musicLobby">🎵 Música desligada</button></div><div id="stage"><canvas id="game" width="720" height="760"></canvas>
+section{background:#203f45;border:1px solid #416269;border-radius:16px;padding:14px;margin:12px 0}section h2{font-size:20px;margin:0 0 10px}.choices{display:flex;gap:12px;flex-wrap:wrap}label{display:grid;gap:5px;flex:1;min-width:120px}select{font:inherit;background:#f9e8c5;color:#203238;border:0;border-radius:9px;padding:10px}button:disabled,select:disabled{opacity:.55;cursor:default}#status{font-size:14px;color:#ffe0a2}#lobby{background:linear-gradient(140deg,#28535b,#19383e);border-radius:20px;padding:20px;margin:12px 0}#lobby h2{margin:0 0 6px;font-size:26px}#lobby section{background:#203f45}#stage{display:block}.playing #lobby,.playing h1,.playing #help{display:none}.playing #stage{margin-top:0}#controls{margin-top:10px}#return{background:#a7d8ce}#stage canvas{max-height:72vh;object-fit:contain;background:#142b31}body:not(.playing) #stage{display:none}body:not(.playing) #controls{display:none}#preview{max-height:230px;background:#a6d9cc;margin:12px 0}#lobby #start{width:100%;margin-top:12px;font-size:20px}#stage{position:relative}#panel{position:absolute;top:38%;left:10%;width:80%;background:#183b40f5;border:2px solid #7ba49d;border-radius:20px;padding:20px;text-align:center;z-index:2}#panel[hidden]{display:none}#panel h2{margin:0 0 8px}#panel button{margin:5px}#controls button{padding:10px 14px}#musicLobby{margin-top:8px;background:#a7d8ce}#levelMap{display:flex;gap:7px;flex-wrap:wrap}.levelChip{padding:7px 10px;border-radius:9px;background:#31545a;font-size:13px}.levelChip.done{background:#386b4d}.levelChip.locked{opacity:.6}
+#giftHouse{position:relative;overflow:hidden;background:linear-gradient(135deg,#49376e,#255464)!important;border-color:#ad8cd3!important}
+.giftHero{display:flex;align-items:center;gap:14px}.giftHero svg{width:105px;flex-shrink:0;filter:drop-shadow(0 5px 5px #17243888)}
+#giftHouse h2{color:#ffe0a2}#giftHouse p{color:#efe4ff}#openGift{background:#ffcf74;width:100%;margin-top:8px}
+.giftTrack{height:8px;border-radius:12px;background:#1f304e;overflow:hidden;margin:10px 0}.giftTrack i{display:block;height:100%;background:#ffc96b;border-radius:12px}
+#giftList{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:12px}.giftSlot{font-size:12px;text-align:center;border-radius:8px;padding:7px 2px;background:#ffffff16}.giftSlot.got{background:#35745d;color:#e5ffdf}.giftSlot.ready{outline:2px solid #ffc96b}
+#giftResult:empty{display:none}#giftResult{background:#ffffff18;padding:10px;border-radius:10px}#giftHouse summary{cursor:pointer;margin-top:10px}
+@media(max-width:380px){.giftHero svg{width:75px}#giftList{grid-template-columns:repeat(5,1fr)}}
+</style>
+<main><h1>🐰 Coelho & Cão 🐶</h1><div id="lobby"><h2>🏡 Lobby do parque</h2><p>Escolhe os teus animais e o nível antes da corrida.</p><canvas id="preview" width="720" height="210" aria-label="Pré-visualização dos animais"></canvas><div id="wardrobeAnchor"></div>
+<section id="giftHouse"><div class="giftHero">
+<svg viewBox="0 0 120 112" aria-hidden="true"><path d="M12 52 60 12 108 52" fill="#ecaa63" stroke="#ffe0a2" stroke-width="5" stroke-linejoin="round"/><path d="M23 51h74v53H23z" fill="#8866bb" stroke="#d6b7f4" stroke-width="3"/><path d="M47 69h26v35H47z" fill="#49386c"/><path d="M29 60h14v16H29zm48 0h14v16H77z" fill="#ffdb83"/><path d="M54 23h12v22H54z" fill="#fbe6ac"/><path d="M82 87h27v19H82z" fill="#e97092"/><path d="M79 84h33v7H79zM92 84h7v22h-7z" fill="#ffd47f"/><path d="M95 84q-17-12-10-15 8-2 10 15m1 0q15-13 9-16-8-2-9 16" fill="none" stroke="#ffd47f" stroke-width="3"/><path d="m12 18 2 5 5 2-5 2-2 5-2-5-5-2 5-2z" fill="#ffe4a0"/></svg>
+<div><h2>🎁 Casa dos presentes</h2><p id="giftCount">0 de 10 presentes abertos</p></div></div>
+<p id="giftTimer"></p><div class="giftTrack" aria-hidden="true"><i id="giftBar"></i></div>
+<button id="openGift">Abrir presente</button><p id="giftResult" role="status"></p>
+<details><summary>Ver presentes</summary><div id="giftList"></div></details>
+</section><button id="start">Jogar</button><button id="musicLobby">🎵 Música desligada</button></div><div id="stage"><canvas id="game" width="720" height="760"></canvas>
 <div id="panel" hidden><h2 id="panelTitle"></h2><p id="panelText"></p><button id="resume">Continuar</button><button id="next">Próximo nível</button><button id="retry">Reiniciar</button><button id="home">Lobby</button></div><p id="help">← → mudar de faixa · ↑ ou espaço para saltar · No telemóvel, usa os botões ou desliza. Usa as rampas para subir aos veículos.</p>
 <section><h2>🎒 Vestiário</h2><div class="choices"><label>Coelho<select id="rabbitSkin"><option value="0">Creme</option><option value="1">Branco</option><option value="2">Castanho</option><option value="3">Cinzento</option><option value="4">Rosa</option><option value="5">Dourado</option><option value="6">Lavanda</option></select></label><label>Cão<select id="dogSkin"><option value="0">Preto e branco</option><option value="1">Caramelo</option><option value="2">Cinza e branco</option><option value="3">Chocolate</option><option value="4">Azul</option><option value="5">Mel</option><option value="6">Prateado</option></select></label><label>Roupa do coelho<select id="rabbitOutfit"></select></label><label>Roupa do cão<select id="dogOutfit"></select></label></div><p>Escolhe uma roupa para cada animal. Conclui o nível anterior para desbloquear novos estilos e cores.</p></section>
 <section><h2>🏞️ Níveis</h2><label>Escolher nível<select id="levelSelect"></select></label><p id="status"></p><div id="levelMap" aria-label="Progresso dos níveis"></div></section>
@@ -35,6 +50,29 @@ null,
 {'#202830':'#244c75','#273039':'#397cb2','#303840':'#518cbd','#f3f0e9':'#b6ddf7','#eae6df':'#8fc5e8'},
 {'#202830':'#986325','#273039':'#ba8034','#303840':'#ce9847','#f3f0e9':'#f4cf80','#eae6df':'#e4b96c'},
 {'#202830':'#677782','#273039':'#99a9b5','#303840':'#a5b2bb','#f3f0e9':'#f4f7fa','#eae6df':'#d4dce2'}];
+const giftRabbitColors=[
+['#b95d77','#f1a0b7','#df829e','#ffcedb'],
+['#547fbd','#91b8f0','#729cdb','#d0e4ff'],
+['#5c986d','#9fdb9b','#79b983','#d6f1c0'],
+['#b7683e','#f5a85c','#dc854b','#ffd5a1'],
+['#8362b2','#c6a5ef','#a483d0','#ead7ff']];
+const giftDogColors=[
+['#914862','#db759a','#c56187','#ffb9cf'],
+['#35638e','#5b9fd2','#4584ba','#b4dfff'],
+['#447b60','#6eb992','#589e78','#bbebce'],
+['#935234','#db884c','#c8723b','#ffc794'],
+['#644992','#9b7acb','#8465b1','#d8c1f3']];
+const giftColorNames=['Rosa coral','Azul céu','Verde menta','Laranja pôr do sol','Roxo ametista'];
+function addGiftColors(){
+giftRabbitColors.forEach(([a,b,c,d],i)=>{
+rabbitPalettes.push({'#d7c6ae':a,'#f1e4ce':b,'#e7d7bd':c,'#f8ead8':d});
+let o=document.createElement('option');o.value=7+i;o.textContent=giftColorNames[i];document.querySelector('#rabbitSkin').append(o);
+});
+giftDogColors.forEach(([a,b,c,d],i)=>{
+dogPalettes.push({'#202830':a,'#273039':b,'#303840':c,'#f3f0e9':d,'#eae6df':d,'#dedbd2':c});
+let o=document.createElement('option');o.value=7+i;o.textContent=giftColorNames[i];document.querySelector('#dogSkin').append(o);
+});}
+addGiftColors();
 const rabbitSkin=document.querySelector('#rabbitSkin'),dogSkin=document.querySelector('#dogSkin'),levelSelect=document.querySelector('#levelSelect'),status=document.querySelector('#status');
 const levels=['Prado','Mundo dos doces','Contos de fadas','Discoteca','Mundo da magia'];
 let completed=[false,false,false,false,false],unlocked=1,selected=1,progress=0,finished=false,paused=false;
@@ -44,11 +82,40 @@ const targets=[8,12,16,20,25];let coins=0;
 function saveOptions(){try{localStorage.setItem('parkProgressV3',JSON.stringify({completed,rabbit:rabbitSkin.value,dog:dogSkin.value,rabbitOutfit:rabbitOutfit.value,dogOutfit:dogOutfit.value}))}catch{}}
 const styleUnlock=[1,2,2,3,4,5,5];
 const rabbitOutfit=document.querySelector('#rabbitOutfit'),dogOutfit=document.querySelector('#dogOutfit');
-const outfits=[['Sem roupa','#e77765'],['Colete de passeio','#58a9ae'],['Casaco de aventura','#db8650'],['Fato de festa','#b56dde'],['Manto mágico','#626cce']];
-function refreshOutfits(){for(let el of [rabbitOutfit,dogOutfit]){let value=el.dataset.saved||el.value||'0';delete el.dataset.saved;el.innerHTML='';outfits.forEach(([name],i)=>{let o=document.createElement('option');o.value=i;o.disabled=unlocked<i+1;o.textContent=name+(o.disabled?' · Conclui o nível '+i:'');el.append(o)});el.value=value;if(el.selectedOptions[0]?.disabled||!el.value)el.value='0'}}
+const outfits=[['Sem roupa','#e77765'],['Colete de passeio','#58a9ae'],['Casaco de aventura','#db8650'],['Fato de festa','#b56dde'],['Manto mágico','#626cce'],['Colete de estrelas','#ef759c'],['Casaco oceânico','#428bc9'],['Fato da floresta','#4b9b67'],['Manto do sol','#d98936'],['Casaco de cristal','#9462d1']];
+const GIFT_INTERVAL=25*60*1000,GIFT_LIMIT=10,GIFT_KEY='parkGiftHouseV1';
+let giftState={claimed:0,nextAt:0};
+try{let v=JSON.parse(localStorage.getItem(GIFT_KEY)||'{}');giftState.claimed=Math.max(0,Math.min(GIFT_LIMIT,Math.floor(Number(v.claimed)||0)));giftState.nextAt=Number.isFinite(v.nextAt)?Math.max(0,v.nextAt):0}catch{}
+function saveGifts(){try{localStorage.setItem(GIFT_KEY,JSON.stringify(giftState))}catch{}}
+function giftColorUnlocked(i){return giftState.claimed>=2*(i-7)+1}
+function giftOutfitUnlocked(i){return giftState.claimed>=2*(i-5)+2}
+function outfitUnlocked(i){return i<5?unlocked>=i+1:giftOutfitUnlocked(i)}
+const giftOutfitNames=['Colete de estrelas','Casaco oceânico','Fato da floresta','Manto do sol','Casaco de cristal'];
+function giftName(i){return i%2===0?'Cor '+giftColorNames[Math.floor(i/2)]:'Roupa '+giftOutfitNames[Math.floor(i/2)]}
+function giftReady(now){return giftState.claimed<GIFT_LIMIT&&now>=giftState.nextAt}
+function renderGifts(){
+let now=Date.now(),ready=giftReady(now),count=giftState.claimed;
+document.querySelector('#giftCount').textContent=count+' de 10 presentes abertos';
+let timer=document.querySelector('#giftTimer'),bar=document.querySelector('#giftBar'),button=document.querySelector('#openGift');
+if(count===GIFT_LIMIT){timer.textContent='✨ Já abriste todos os presentes.';bar.style.width='100%'}
+else if(ready){timer.textContent='🎉 O próximo presente está pronto!';bar.style.width='100%'}
+else{let seconds=Math.ceil((giftState.nextAt-now)/1000);timer.textContent='Próximo presente em '+String(Math.floor(seconds/60)).padStart(2,'0')+':'+String(seconds%60).padStart(2,'0');bar.style.width=Math.max(0,Math.min(100,100*(1-(giftState.nextAt-now)/GIFT_INTERVAL)))+'%'}
+button.disabled=!ready;button.textContent=count===GIFT_LIMIT?'Todos os presentes abertos':'🎁 Abrir presente '+(count+1);
+let list=document.querySelector('#giftList');if(list.dataset.count!==String(count)||list.dataset.ready!==String(ready)){
+list.dataset.count=count;list.dataset.ready=ready;list.innerHTML='';
+for(let i=0;i<GIFT_LIMIT;i++){let el=document.createElement('div');el.className='giftSlot '+(i<count?'got':i===count&&ready?'ready':'');el.textContent=(i<count?'✓ ':i===count&&ready?'🎁 ':'🔒 ')+(i+1);el.title=i<count?giftName(i):'Presente '+(i+1);list.append(el)}
+}}
+function claimGift(){
+let now=Date.now();if(!giftReady(now))return;
+let index=giftState.claimed++;giftState.nextAt=giftState.claimed<GIFT_LIMIT?now+GIFT_INTERVAL:0;saveGifts();
+refreshWardrobe();refreshOutfits();saveOptions();renderGifts();
+document.querySelector('#giftResult').textContent='✨ Desbloqueaste para o coelho e o cão: '+giftName(index)+'! Escolhe no vestiário.';
+coinSound();
+}
+function refreshOutfits(){for(let el of [rabbitOutfit,dogOutfit]){let value=el.dataset.saved||el.value||'0';delete el.dataset.saved;el.innerHTML='';outfits.forEach(([name],i)=>{let o=document.createElement('option');o.value=i;o.disabled=!outfitUnlocked(i);o.textContent=name+(o.disabled?(i<5?' · Conclui o nível '+i:' · Presente '+(2*(i-5)+2)):'');el.append(o)});el.value=value;if(el.selectedOptions[0]?.disabled||!el.value)el.value='0'}}
 
 try{let saved=JSON.parse(localStorage.getItem('parkProgressV3')||'{}');if(Array.isArray(saved.completed))completed=Array.from({length:5},(_,i)=>saved.completed[i]===true);unlocked=availableLevel();rabbitSkin.value=String(saved.rabbit||0);dogSkin.value=String(saved.dog||0);rabbitOutfit.dataset.saved=String(saved.rabbitOutfit||0);dogOutfit.dataset.saved=String(saved.dogOutfit||0)}catch{}
-function refreshWardrobe(){for(let select of [rabbitSkin,dogSkin]){for(let opt of select.options){let required=styleUnlock[Number(opt.value)];opt.disabled=unlocked<required;let base=opt.textContent.split(' · ')[0];opt.textContent=base+(opt.disabled?' · Conclui o nível '+(required-1):'')}if(select.selectedOptions[0]?.disabled)select.value='0'}}
+function refreshWardrobe(){for(let select of [rabbitSkin,dogSkin]){for(let opt of select.options){let required=styleUnlock[Number(opt.value)];let i=Number(opt.value);opt.disabled=i>=7?!giftColorUnlocked(i):unlocked<required;let base=opt.textContent.split(' · ')[0];opt.textContent=base+(opt.disabled?(i>=7?' · Presente '+(2*(i-7)+1):' · Conclui o nível '+(required-1)):'')}if(select.selectedOptions[0]?.disabled)select.value='0'}}
 function renderLevelMap(){let map=document.querySelector('#levelMap');map.innerHTML='';levels.forEach((name,i)=>{let chip=document.createElement('span');chip.className='levelChip '+(completed[i]?'done':i>=unlocked?'locked':'');chip.textContent=(completed[i]?'✓ ':i>=unlocked?'🔒 ':'▶ ')+ (i+1)+' · '+name;map.append(chip)})}
 function refreshLevels(){refreshWardrobe();refreshOutfits();levelSelect.innerHTML='';levels.forEach((name,i)=>{let opt=document.createElement('option');opt.value=i+1;opt.disabled=i>=unlocked;opt.textContent=(i+1)+' · '+name+' · '+targets[i]+' moedas'+(i>=unlocked?' 🔒':'');levelSelect.append(opt)});levelSelect.value=String(selected);status.textContent='Concluídos: '+completed.filter(Boolean).length+'/5 · '+(unlocked===1?'Começa no nível 1.':'Disponível até ao nível '+unlocked+'.');renderLevelMap()}
 refreshLevels();rabbitSkin.onchange=dogSkin.onchange=saveOptions;rabbitOutfit.onchange=dogOutfit.onchange=saveOptions;
@@ -86,8 +153,9 @@ g.restore();paintMap=null
 }
 function drawClothes(ctx,index){
 if(!index)return;
-const colors=['','#458f99','#a85b32','#7548a1','#394c9b'];
-let base=colors[index];ctx.save();
+const colors=['','#458f99','#a85b32','#7548a1','#394c9b','#d34f83','#287bb1','#37834e','#bd7022','#7844b9'];
+let original=index;if(index>=5)index=[1,2,3,4,2][index-5];
+let base=colors[original];ctx.save();
 function path(points,fill){ctx.beginPath();points.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));ctx.closePath();ctx.fillStyle=fill;ctx.fill()}
 if(index>=3){path([[-16,-37],[-28,-13],[-22,-7],[0,-14],[22,-7],[28,-13],[16,-37]],index===4?'#343d84':'#62328c')}
 let shade=ctx.createLinearGradient(-21,-32,21,-12);shade.addColorStop(0,'#263643');shade.addColorStop(.24,base);shade.addColorStop(.55,base);shade.addColorStop(1,'#243047');
@@ -99,6 +167,7 @@ ctx.strokeStyle='#ffffff55';ctx.setLineDash([2,2]);ctx.beginPath();ctx.moveTo(-1
 if(index===1||index===2){ctx.strokeStyle='#e6c997';ctx.strokeRect(5,-26,9,5);ctx.strokeRect(-14,-26,9,5)}
 for(let y of [-25,-20]){ctx.fillStyle='#f4d18c';ctx.beginPath();ctx.arc(2,y,1.3,0,Math.PI*2);ctx.fill()}
 if(index===3||index===4){ctx.fillStyle='#f5cb77';ctx.beginPath();ctx.arc(9,-26,3,0,Math.PI*2);ctx.fill()}
+if(original>=5){ctx.fillStyle='#ffe0a1';for(let x of [-11,9]){ctx.beginPath();ctx.moveTo(x,-27);ctx.lineTo(x+2,-23);ctx.lineTo(x,-20);ctx.lineTo(x-2,-23);ctx.closePath();ctx.fill()}}
 ctx.restore()
 }
 function project(l,z){let k=1/(1+z*2.7);return [360+(l-1)*205*k,235+480*k,k]}
@@ -241,7 +310,7 @@ if(audioCtx.state==='suspended')audioCtx.resume().catch(()=>{});
 tone(88,.10,.07,'sine');tone(95,.16,.045,'triangle');
 }catch{}
 }
-function musicTick(){if(!musicOn)return;tone(melody[noteIndex%melody.length]+(selected===4?12:0),.24,.045,'triangle');if(noteIndex%4===0)tone([48,43,45,43][Math.floor(noteIndex/8)%4],.42,.035,'sine');noteIndex++}
+function musicTick(){if(!musicOn)return;tone(melody[noteIndex%melody.length]+(selected===4?12:0),.24,.095,'triangle');if(noteIndex%4===0)tone([48,43,45,43][Math.floor(noteIndex/8)%4],.42,.065,'sine');noteIndex++}
 function updateMusicButtons(){document.querySelector('#musicLobby').textContent='🎵 Música '+(musicOn?'ligada':'desligada');document.querySelector('#musicGame').textContent='🎵 '+(musicOn?'Desligar música':'Ligar música')}
 async function toggleMusic(){try{if(!audioCtx)audioCtx=new (window.AudioContext||window.webkitAudioContext)();if(musicOn){musicOn=false;clearInterval(musicTimer);await audioCtx.suspend()}else{await audioCtx.resume();musicOn=true;musicTick();musicTimer=setInterval(musicTick,250)}updateMusicButtons()}catch{musicOn=false;updateMusicButtons()}}
 document.querySelector('#musicLobby').onclick=toggleMusic;document.querySelector('#musicGame').onclick=toggleMusic;
@@ -258,5 +327,6 @@ ell(0,-29,22,25,dog?col('#eae6df'):(palette?.['#e7d7bd']||'#e7d7bd'));
 ell(0,-53,22,20,dog?col('#f3f0e9'):(palette?.['#f1e4ce']||'#f1e4ce'));
 if(dog)ell(-12,-58,10,13,col('#273039'));
 ell(-8,-57,3,4,'#293537');ell(8,-57,3,4,'#293537');ell(0,-48,5,3,'#90534c');let outfit=Number((dog?dogOutfit:rabbitOutfit).value);if(outfit)drawClothes(ctx,outfit)}
+document.querySelector('#openGift').onclick=claimGift;renderGifts();setInterval(renderGifts,1000);
 requestAnimationFrame(previewFrame);requestAnimationFrame(frame);
 </script></html>
